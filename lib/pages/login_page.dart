@@ -1,0 +1,123 @@
+import 'package:flutter/material.dart';
+import 'package:library_app/pages/books_page.dart';
+import 'package:library_app/pages/signup_page.dart';
+import 'package:library_app/providers/auth_provider.dart';
+import 'package:library_app/widgets/custom_text_field.dart';
+import 'package:provider/provider.dart';
+
+class LoginPage extends StatelessWidget {
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  LoginPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Login", style: TextStyle(fontWeight: FontWeight.bold)),
+        centerTitle: true,
+      ),
+      body: Container(
+        child: Center(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              CircleAvatar(
+                radius: 60,
+                child: Icon(Icons.person, color: Colors.black, size: 100),
+              ),
+              Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    CustomFormField(
+                      fieldController: emailController,
+                      fieldName: "Email",
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return "Email can't be empty";
+                        } else if (!value.contains('@')) {
+                          return "Email must contain '@'";
+                        } else {
+                          return null;
+                        }
+                      },
+                      icon: Icons.email,
+                    ),
+                    CustomFormField(
+                      fieldController: passwordController,
+                      fieldName: "Password",
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return "Passowrd can't be empty";
+                        } else if (value.length < 8) {
+                          return "Password must be at least 8 characters long";
+                        } else {
+                          return null;
+                        }
+                      },
+                      icon: Icons.password,
+                    ),
+                  ],
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () async {
+                  if (_formKey.currentState!.validate()) {
+                    var authProvider = context.read<AuthProvider>();
+
+                    await authProvider.login(
+                      email: emailController.text,
+                      password: passwordController.text,
+                    );
+
+                    if (authProvider.loginModel!.statusCode) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          duration: Duration(seconds: 4),
+                          backgroundColor: Colors.green,
+                          content: Text(authProvider.loginModel!.message),
+                        ),
+                      );
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => BooksPage()),
+                      );
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          duration: Duration(seconds: 4),
+                          backgroundColor: Colors.red,
+                          content: Text(authProvider.loginModel!.message),
+                        ),
+                      );
+                    }
+                  }
+                },
+                child: Text("Login", style: TextStyle(color: Colors.black)),
+              ),
+              SizedBox(height: 20,),
+              TextButton(
+                style: TextButton.styleFrom(overlayColor: Colors.transparent),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => SignupPage()),
+                ),
+
+                child: Text(
+                  "Don't have an account? Sign Up",
+                  style: TextStyle(
+                    color: const Color.fromARGB(255, 10, 90, 156),
+                    decoration: TextDecoration.underline,
+                    decorationColor: const Color.fromARGB(255, 10, 90, 156),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
